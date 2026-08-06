@@ -238,6 +238,3 @@ Overall, Nexus demonstrates how a solo developer can build a feature-rich, marke
 
 ---
 
-*Report prepared by: [Your Name]*
-*Course: [Course Name]*
-*Date: March 2026*
