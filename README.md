@@ -27,7 +27,7 @@ Nexus is a collaborative workspace where teams break projects into tasks, track 
 
 ## Features
 
-| | |
+| Feature | What it does |
 |---|---|
 | **Kanban board** | Drag-and-drop tasks across *To Do / In Progress / Done*, synced to every teammate in real time over WebSockets |
 | **Rich tasks** | Priorities, due dates, assignees, color labels, subtask checklists with progress bars, time logging, and **blocked-by dependencies** |
