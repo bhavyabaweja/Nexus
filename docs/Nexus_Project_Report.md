@@ -19,7 +19,7 @@ Nexus is a full-stack collaborative project management application built on the 
 - Create, update, and delete projects with status tracking
 - Add tasks with priority levels (High / Medium / Low), due dates, and assignees
 - Drag-and-drop Kanban board with three columns: Pending, In Progress, Completed
-- AI-powered task generation using Groq (Llama 3.3 70B) from a plain-language project description
+- AI-powered task generation using Groq from a plain-language project description
 - Invite team members to projects via email
 - Real-time task and comment updates using Socket.io
 - Rich task management: labels, subtasks/checklists, time tracking, task dependencies
@@ -40,7 +40,7 @@ Nexus is a full-stack collaborative project management application built on the 
 | Database | MongoDB (Mongoose 9 ODM) |
 | Authentication | JWT (JSON Web Tokens), Passport.js (Google OAuth 2.0) |
 | Real-time | Socket.io |
-| AI | Groq API (Llama 3.3 70B) |
+| AI | Groq API |
 | Email | Nodemailer (Gmail SMTP) |
 | Drag & Drop | @hello-pangea/dnd |
 | Charts | Recharts |
@@ -159,7 +159,7 @@ Task assigned ──► server sends assignment email via Gmail SMTP (fire-and-f
 | socket.js | `src/socket.js` | Socket.io client; auto-detects URL (localhost in dev, same origin in prod) |
 | JWT Authentication | `middleware/auth.js` | Verifies Bearer token on every protected route; sets req.userId |
 | Google OAuth | `routes/authRoutes.js` | Passport.js GoogleStrategy; issues JWT on success; links Google accounts to existing emails |
-| AI Route | `routes/ai.js` | Calls Groq API (Llama 3.3 70B); returns structured task list as JSON |
+| AI Route | `routes/ai.js` | Calls Groq API; returns structured task list as JSON |
 | Activity Log | `routes/activity.js` | Records every task change with actor, action type, and before/after meta |
 | Mailer | `mailer.js` | Nodemailer Gmail SMTP for project invite and task assignment emails (fire-and-forget) |
 | Socket.io Server | `server.js` | Manages project rooms; broadcasts task/comment events to all connected clients |
@@ -175,8 +175,6 @@ Task assigned ──► server sends assignment email via Gmail SMTP (fire-and-f
 ---
 
 ## 5. Screenshots and Descriptions
-
-> **Note:** Replace the descriptions below with actual screenshots from the running application.
 
 **Screen 1 — Login Page**
 The authentication page features a deep indigo-to-dark gradient background with subtle radial color glows. A centered white card contains the Nexus logo (gradient text), email/password fields, and a "Continue with Google" button. Google OAuth 2.0 uses Passport.js and redirects through a callback page that stores the JWT.
@@ -194,7 +192,7 @@ The main workspace. A three-column Kanban board (Pending | In Progress | Complet
 Clicking any task card opens a modal with editable fields: title, description, priority, status, due date, and assignee. Below are sections for Labels (color swatches), Subtasks/Checklist (with progress bar), Time Tracking (log hours with notes), Task Dependencies (blocked-by checkboxes), Comments (real-time thread), and Activity Log (full history of all changes).
 
 **Screen 6 — AI Task Generator Modal**
-A modal with a textarea where the user describes a project goal. Clicking "Generate" calls the Groq API (Llama 3.3 70B) and returns 3–8 suggested tasks with title, description, and priority. Each task has a checkbox. Clicking "Add Selected Tasks" saves them to the project in parallel API calls.
+A modal with a textarea where the user describes a project goal. Clicking "Generate" calls the Groq API and returns 3–8 suggested tasks with title, description, and priority. Each task has a checkbox. Clicking "Add Selected Tasks" saves them to the project in parallel API calls.
 
 **Screen 7 — Calendar View**
 A full monthly calendar built with react-big-calendar. Tasks with due dates appear as color-coded events (High=red, Medium=orange, Low=green, Completed=gray). Supports month, week, and agenda views. Clicking an event opens the TaskDetailModal.
@@ -214,7 +212,7 @@ This project was designed, developed, and tested entirely by a single developer.
 | Backend Development | Built all Express routes (auth, projects, tasks, comments, activity, search, AI), Mongoose models, and JWT middleware |
 | Frontend Development | Built all React pages and components including Kanban, modals, sidebar, dashboard, calendar, and search |
 | Authentication | Implemented JWT-based auth and Google OAuth 2.0 using Passport.js with account linking for existing email users |
-| AI Integration | Integrated Groq API (Llama 3.3 70B) for intelligent task generation from natural language project descriptions |
+| AI Integration | Integrated Groq API for intelligent task generation from natural language project descriptions |
 | Real-time Features | Set up Socket.io with project-scoped rooms for live task updates and comment threads |
 | Email System | Configured Nodemailer with Gmail SMTP App Passwords for project invite and task assignment emails |
 | Advanced Task Features | Implemented labels, subtask checklists with progress tracking, time logging, and task dependency (blocked-by) system |
@@ -228,7 +226,7 @@ This project was designed, developed, and tested entirely by a single developer.
 
 Nexus successfully delivers a fully functional, production-ready collaborative project management application built on the MERN stack. The application demonstrates a wide range of modern web development concepts including component-based frontend architecture, RESTful API design, token-based authentication, OAuth integration, real-time communication via WebSockets, AI integration, and transactional email.
 
-The Kanban-based task management system with drag-and-drop interaction provides an intuitive workflow for tracking progress. Tasks support rich metadata — labels, subtasks, time entries, and dependency chains — making Nexus suitable for real project workflows rather than just a demo application. The AI task generation feature, powered by Groq's Llama 3.3 70B model, adds genuine utility by helping users decompose project goals into actionable tasks instantly.
+The Kanban-based task management system with drag-and-drop interaction provides an intuitive workflow for tracking progress. Tasks support rich metadata — labels, subtasks, time entries, and dependency chains — making Nexus suitable for real project workflows rather than just a demo application. The AI task generation feature, powered by an LLM hosted on Groq, adds genuine utility by helping users decompose project goals into actionable tasks instantly.
 
 The UI was built with a professional design system: the Inter typeface, a slate-based dark sidebar, CSS custom property tokens for consistent spacing and color, gradient accents, layered shadows, and pill-shaped status badges — resulting in an interface comparable to commercial tools like Linear or Jira.
 

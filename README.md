@@ -1,19 +1,65 @@
+<div align="center">
+
 # Nexus
 
-Nexus is a full-stack collaborative project and task management app — projects broken into tasks, tracked on a drag-and-drop Kanban board, with real-time updates across everyone viewing the same project. Built solo end-to-end: a React frontend, an Express/MongoDB backend, WebSocket-based live sync, Google OAuth alongside password login, and an AI feature that turns a plain-language goal into a structured task list.
+**A real-time, full-stack project & task management app — Kanban boards, team collaboration, and AI-generated task breakdowns.**
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-nexus--mu--beige.vercel.app-e11d6a?style=for-the-badge&logo=vercel&logoColor=white)](https://nexus-mu-beige.vercel.app)
+
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
+![Socket.io](https://img.shields.io/badge/Socket.io-010101?logo=socketdotio&logoColor=white)
+![Groq](https://img.shields.io/badge/AI-Groq-f55036)
+
+<br />
+
+<img src="docs/screenshots/kanban-board.png" alt="Nexus Kanban board" width="900" />
+
+</div>
+
+---
+
+## Overview
+
+Nexus is a collaborative workspace where teams break projects into tasks, track them on a drag-and-drop Kanban board, and see changes from teammates **live** — no refresh needed. It was designed and built solo, end to end: a React single-page app, a REST + WebSocket API on Express, MongoDB for persistence, Google OAuth alongside password login, and an LLM-powered feature that turns a one-line goal into a reviewable task list.
 
 ## Features
 
-- **Projects & tasks** — create projects, break them into tasks with priority, due dates, and assignees
-- **Kanban board** — drag-and-drop across Pending / In Progress / Completed, synced live via WebSockets
-- **Task detail** — labels, subtask checklists with progress tracking, time logging, task dependencies (blocked-by), threaded comments, and a full change-history timeline per task
-- **Auth** — email/password login and "Sign in with Google" (OAuth 2.0), both issuing the same signed session token
-- **Team collaboration** — invite members to a project by email, role-based membership (Owner/Member)
-- **AI task generation** — describe a goal in plain language; an LLM (Llama 3.3 70B via Groq) breaks it into a reviewable, editable list of suggested tasks
-- **Dashboard** — stat overview, overdue/upcoming widgets, recent projects
-- **Calendar view** — tasks laid out by due date (month/week/agenda)
-- **Global search** — across task titles and project names
-- **Stats** — per-project completion and priority breakdown chart
+| | |
+|---|---|
+| **Kanban board** | Drag-and-drop tasks across *To Do / In Progress / Done*, synced to every teammate in real time over WebSockets |
+| **Rich tasks** | Priorities, due dates, assignees, color labels, subtask checklists with progress bars, time logging, and **blocked-by dependencies** |
+| **AI task generation** | Describe a goal in plain English → an LLM proposes a prioritised task list you can review, deselect, and add in one click |
+| **Collaboration** | Invite members by email, role-based membership (Owner / Member), threaded comments, and a full change-history timeline per task |
+| **Auth** | Email + password (bcrypt, JWT) **and** "Continue with Google" (OAuth 2.0 via Passport) |
+| **Dashboard** | At-a-glance stats, overdue and due-this-week widgets, recent projects |
+| **Calendar** | Month / week / agenda views of tasks by due date, color-coded by priority |
+| **Search & stats** | Global search across tasks and projects; per-project completion and priority charts |
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><b>Dashboard</b><br /><img src="docs/screenshots/dashboard.png" alt="Dashboard" /></td>
+    <td width="50%"><b>Projects</b><br /><img src="docs/screenshots/projects.png" alt="Projects" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><b>AI task generation</b><br /><img src="docs/screenshots/ai-task-generation.png" alt="AI task generation" /></td>
+    <td width="50%"><b>Calendar</b><br /><img src="docs/screenshots/calendar.png" alt="Calendar view" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><b>Task details &amp; checklist</b><br /><img src="docs/screenshots/task-detail.png" alt="Task details" /></td>
+    <td width="50%"><b>Time tracking &amp; dependencies</b><br /><img src="docs/screenshots/task-tracking.png" alt="Time tracking and dependencies" /></td>
+  </tr>
+</table>
+
+<details>
+<summary>Landing page</summary>
+<br />
+<img src="docs/screenshots/landing.png" alt="Landing page" width="800" />
+</details>
 
 ## Tech stack
 
@@ -21,33 +67,48 @@ Nexus is a full-stack collaborative project and task management app — projects
 |---|---|
 | Frontend | React 19, React Router 7, Bootstrap 5 / Reactstrap, Axios |
 | Backend | Node.js, Express 5 |
-| Database | MongoDB (Mongoose ODM) |
+| Database | MongoDB, Mongoose ODM |
 | Auth | JWT, bcrypt, Passport.js (Google OAuth 2.0) |
-| Real-time | Socket.io |
-| AI | Groq API (Llama 3.3 70B) |
-| Drag & drop | @hello-pangea/dnd |
-| Charts / Calendar | Recharts, react-big-calendar |
+| Real-time | Socket.io (project-scoped rooms) |
+| AI | [Groq](https://groq.com) API (model configurable via `GROQ_MODEL`) |
+| UI libraries | `@hello-pangea/dnd` (drag & drop), Recharts, `react-big-calendar` |
 | Deployment | Vercel (frontend), Render (backend), MongoDB Atlas (database) |
 
-## Project structure
+## Architecture
+
+```
+  ┌─────────────────────┐   REST + JWT     ┌──────────────────────┐        ┌──────────────┐
+  │  React SPA          │ ───────────────▶ │  Express API         │ ─────▶ │   MongoDB    │
+  │  (Vercel)           │ ◀─────────────── │  (Render)            │ ◀───── │   (Atlas)    │
+  │                     │                  │                      │        └──────────────┘
+  │  Kanban · Calendar  │    Socket.io     │  auth · OAuth        │
+  │  Dashboard · Search │ ◀══════════════▶ │  projects · tasks    │        ┌──────────────┐
+  │                     │  live updates    │  comments · activity │ ─────▶ │   Groq LLM   │
+  └─────────────────────┘                  │  AI task generator   │        └──────────────┘
+                                           └──────────────────────┘
+```
+
+- **REST for data, WebSockets for presence.** Mutations go through the API, which then broadcasts `task:*` and `comment:*` events to a `project:<id>` Socket.io room so every open board updates instantly.
+- **Two sign-in paths, one token.** Password login and Google OAuth both end by issuing the same signed JWT, so the rest of the API doesn't care how you authenticated.
+- **Activity log.** Every task create / update / comment writes an `ActivityLog` entry, which powers the per-task history timeline.
+
+### Project structure
 
 ```
 fullstackproject/
-├── nexus/               # React frontend
-│   ├── src/
-│   │   ├── components/  # Kanban board, task modal, AI modal, sidebar, etc.
-│   │   ├── pages/       # Dashboard, Projects, Calendar, Search, Auth pages
-│   │   ├── context/     # AuthContext (token/user state)
-│   │   ├── services/    # Axios API client
-│   │   └── socket.js    # Socket.io client
-│   └── package.json
-│
-└── loopi-backend/       # Express backend
-    ├── models/          # User, Project, Task, ProjectMember, Comment, ActivityLog
-    ├── routes/          # auth, projects, tasks, comments, activity, search, ai
-    ├── middleware/       # JWT auth middleware
-    ├── mailer.js        # Resend email integration
-    └── server.js        # App entry point, CORS, sessions, Socket.io
+├── nexus/                 # React frontend
+│   └── src/
+│       ├── components/    # KanbanBoard, TaskCard, TaskDetailModal, AITaskModal, ...
+│       ├── pages/         # Dashboard, Projects, ProjectDetails, Calendar, Search, auth pages
+│       ├── context/       # AuthContext (token + user state)
+│       ├── services/      # Axios API client
+│       └── socket.js      # Socket.io client
+├── loopi-backend/         # Express API
+│   ├── models/            # User, Project, Task, ProjectMember, Comment, ActivityLog
+│   ├── routes/            # auth, projects, tasks, comments, activity, search, ai
+│   ├── middleware/        # JWT auth
+│   └── server.js          # App entry: CORS, sessions, Socket.io
+└── docs/                  # Screenshots and the project report
 ```
 
 ## Getting started
@@ -55,7 +116,7 @@ fullstackproject/
 ### Prerequisites
 
 - Node.js 18+
-- A MongoDB instance (local, or a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster)
+- MongoDB — a local instance, or a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster
 
 ### 1. Clone and install
 
@@ -69,63 +130,68 @@ cd ../nexus && npm install
 
 ### 2. Configure environment variables
 
-Copy each `.env.example` to `.env` and fill in your own values.
-
 ```bash
 cp loopi-backend/.env.example loopi-backend/.env
 cp nexus/.env.example nexus/.env
 ```
 
-**`loopi-backend/.env`**
+Only `MONGODB_URI`, `JWT_SECRET` and `SESSION_SECRET` are needed to run; Google sign-in, AI generation and email are optional and are skipped when their keys are unset.
 
-| Variable | Description |
+| Variable (`loopi-backend/.env`) | Description |
 |---|---|
 | `MONGODB_URI` | MongoDB connection string |
-| `JWT_SECRET` | Secret used to sign login tokens |
-| `SESSION_SECRET` | Secret used for the short-lived OAuth handshake session |
-| `PORT` | Backend port (defaults to `5000`) |
+| `JWT_SECRET` / `SESSION_SECRET` | Long random strings (required in production) |
+| `PORT` | Backend port (default `5000`) |
 | `FRONTEND_URL` / `BACKEND_URL` | Used for OAuth redirects |
-| `CORS_ORIGIN` | Comma-separated list of allowed frontend origins |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | From [Google Cloud Console](https://console.cloud.google.com/) → APIs & Services → Credentials |
-| `GROQ_API_KEY` | From [console.groq.com](https://console.groq.com) — powers AI task generation |
-| `RESEND_API_KEY` / `FROM_EMAIL` | For transactional email (invites/assignments) |
+| `CORS_ORIGIN` | Comma-separated allowed origins. For local dev include **both** `http://localhost:3000` and `http://localhost:5000` (the CRA proxy forwards requests with the backend's origin) |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | *(optional)* From [Google Cloud Console](https://console.cloud.google.com/) → Credentials |
+| `GROQ_API_KEY` / `GROQ_MODEL` | *(optional)* Free key from [console.groq.com](https://console.groq.com); `GROQ_MODEL` overrides the default model |
+| `RESEND_API_KEY` / `FROM_EMAIL` | *(optional)* Transactional email for invites |
 
-**`nexus/.env`**
+Generate strong secrets with:
 
-| Variable | Description |
-|---|---|
-| `REACT_APP_BACKEND_URL` | Leave empty for same-origin/dev-proxy setups; set explicitly when the frontend and backend are on different origins |
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
 
 ### 3. Run it
 
 ```bash
-# Terminal 1 — backend
+# Terminal 1 — API (http://localhost:5000)
 cd loopi-backend
-node server.js          # or: npx nodemon server.js (for auto-restart on changes)
+npx nodemon server.js     # or: node server.js
 
-# Terminal 2 — frontend
+# Terminal 2 — frontend (http://localhost:3000)
 cd nexus
 npm start
 ```
 
-The frontend runs on `http://localhost:3000` and proxies API calls to the backend on `http://localhost:5000`.
+Open <http://localhost:3000>, register an account, and create your first project.
 
 ## Deployment
 
-This app is designed to run as two independently deployed services:
+Two independently deployed services plus a managed database:
 
-- **Frontend** → any static host (deployed here on Vercel)
-- **Backend** → any host that supports a long-running Node process, needed for WebSocket connections (deployed here on Render)
-- **Database** → MongoDB Atlas
+- **Frontend** → any static host (Vercel here). Set `REACT_APP_BACKEND_URL` to the API's public URL.
+- **Backend** → a host that supports long-running Node processes, needed for WebSockets (Render here).
+- **Database** → MongoDB Atlas.
 
-Set the same environment variables listed above in each platform's dashboard, pointing `FRONTEND_URL` / `BACKEND_URL` / `CORS_ORIGIN` at the real deployed addresses, and register the backend's `/api/auth/google/callback` URL as an authorized redirect URI in the Google Cloud OAuth client.
+Set the backend env vars in the host's dashboard, point `FRONTEND_URL` / `BACKEND_URL` / `CORS_ORIGIN` at the real deployed URLs, and register `<BACKEND_URL>/api/auth/google/callback` as an authorized redirect URI in your Google OAuth client. In production the server refuses to start without `JWT_SECRET` and `SESSION_SECRET`.
 
-The backend can also serve the frontend's production build directly from a single process (see `server.js`) — useful for quick demos through a tunnel like ngrok without dealing with cross-origin configuration at all.
+## Known limitations & roadmap
 
-## Known limitations
+Being upfront about what this is and isn't:
 
-- No per-project authorization check beyond a valid login — routes verify *who* you are but not that you're a member of the project you're acting on
-- No automated test coverage
-- Email notifications (invite/assignment) are implemented but not currently wired into the invite/assignment flows
-- Search is a simple case-insensitive match on task titles and project names, not a ranked full-text search
-- No rate limiting on the AI task-generation endpoint
+- [ ] **Per-project authorization** — routes verify *who* you are, but not yet that you're a member of the project you're acting on. This is the top priority before any multi-tenant use.
+- [ ] Automated tests (none yet)
+- [ ] Rate limiting on the AI endpoint and auth routes
+- [ ] Wire email notifications (implemented in `mailer.js`) into the invite / assignment flows
+- [ ] Ranked full-text search (currently a case-insensitive match)
+
+## Documentation
+
+A longer write-up covering design, schema, auth and real-time flow is in [`docs/Nexus_Project_Report.md`](docs/Nexus_Project_Report.md).
+
+## Author
+
+Built by **Bhavya Baweja** — [GitHub](https://github.com/bhavyabaweja).
