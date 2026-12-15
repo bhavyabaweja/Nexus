@@ -92,6 +92,28 @@ Nexus is a collaborative workspace where teams break projects into tasks, track 
 - **Two sign-in paths, one token.** Password login and Google OAuth both end by issuing the same signed JWT, so the rest of the API doesn't care how you authenticated.
 - **Activity log.** Every task create / update / comment writes an `ActivityLog` entry, which powers the per-task history timeline.
 
+### Security model
+
+Authentication (who you are) and authorization (what you may touch) are separate layers:
+
+| Role | Can do |
+|---|---|
+| **Owner** (project creator) | Everything: edit / delete the project, invite and remove members |
+| **Member** (invited) | Read the project; create, edit and delete tasks; comment; log time; leave the project |
+| **Outsider** | Nothing — every project, task, comment and activity endpoint answers `404`, so project ids can't even be probed |
+
+- **One guard for every route.** `middleware/access.js` resolves the caller's role for any project or task id (`requireProject`, `requireTask`) and is applied to every endpoint that reads or writes project data.
+- **Sockets are authenticated too.** Socket.io handshakes must carry a valid JWT, and `join:project` only succeeds for members, so live events never leak to outsiders.
+- **No mass assignment.** Update endpoints whitelist and validate fields, so clients can't rewrite `userId`, `projectId` or `createdBy`. Assignees and task dependencies must belong to the same project.
+- **Hardened inputs.** Non-string credentials are rejected (NoSQL operator injection), search input is regex-escaped, and the login response never includes the password hash.
+
+These guarantees are enforced by an integration test suite that boots the real server against an in-memory MongoDB and attacks it as an outsider:
+
+```bash
+cd loopi-backend
+npm test
+```
+
 ### Project structure
 
 ```
@@ -182,9 +204,10 @@ Set the backend env vars in the host's dashboard, point `FRONTEND_URL` / `BACKEN
 
 Being upfront about what this is and isn't:
 
-- [ ] **Per-project authorization** — routes verify *who* you are, but not yet that you're a member of the project you're acting on. This is the top priority before any multi-tenant use.
-- [ ] Automated tests (none yet)
+- [x] ~~Per-project authorization~~ — done, see [Security model](#security-model)
+- [x] ~~Automated tests~~ — authorization integration suite added (`npm test`); frontend tests are still to do
 - [ ] Rate limiting on the AI endpoint and auth routes
+- [ ] Short-lived tokens with refresh / revocation (JWTs currently last 24h and live in `localStorage`)
 - [ ] Wire email notifications (implemented in `mailer.js`) into the invite / assignment flows
 - [ ] Ranked full-text search (currently a case-insensitive match)
 

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from "react";
+import socket from "../socket";
 
 const AuthContext = createContext(null);
 
@@ -11,6 +12,7 @@ export function AuthProvider({ children }) {
   const login = (tkn, usr) => {
     localStorage.setItem("nexus_token", tkn);
     localStorage.setItem("nexus_user", JSON.stringify(usr));
+    socket.disconnect(); // drop any stale connection; the next one authenticates with the new token
     setToken(tkn);
     setUser(usr);
   };
@@ -18,6 +20,7 @@ export function AuthProvider({ children }) {
   const logout = () => {
     localStorage.removeItem("nexus_token");
     localStorage.removeItem("nexus_user");
+    socket.disconnect();
     setToken(null);
     setUser(null);
   };

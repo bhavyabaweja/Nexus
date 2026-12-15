@@ -7,10 +7,11 @@ const auth = require("../middleware/auth");
 
 router.get("/", auth, async (req, res) => {
   try {
-    const q = (req.query.q || "").trim();
+    const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
     if (!q || q.length < 2) return res.json({ tasks: [], projects: [] });
 
-    const regex = new RegExp(q, "i");
+    // Escape user input so it is matched literally (no regex injection / ReDoS)
+    const regex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 
     const memberProjectIds = await ProjectMember.find({ userId: req.userId }).distinct("projectId");
     const ownedProjectIds  = await Project.find({ userId: req.userId }).distinct("_id");

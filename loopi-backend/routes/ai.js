@@ -16,8 +16,11 @@ router.post("/generate-tasks", auth, async (req, res) => {
     return res.status(503).json({ error: "AI features are not configured on this server." });
   }
 
-  if (!description || description.trim().length < 5) {
+  if (typeof description !== "string" || description.trim().length < 5) {
     return res.status(400).json({ error: "Please provide a description (at least 5 characters)." });
+  }
+  if (description.length > 2000) {
+    return res.status(400).json({ error: "Description is too long (max 2000 characters)." });
   }
 
   const client = new Groq({ apiKey: process.env.GROQ_API_KEY });

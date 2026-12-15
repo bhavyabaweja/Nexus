@@ -9,6 +9,8 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 const session = require('express-session');
 const passport = require('passport');
+const { verifyToken } = require('./middleware/auth');
+const { getProjectRole } = require('./middleware/access');
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -47,9 +49,28 @@ const io = new Server(httpServer, {
   cors: { origin: allowedOrigins, methods: ["GET", "POST"], credentials: true }
 });
 
+// Only authenticated users may open a socket (token is sent in the handshake)
+io.use((socket, next) => {
+  try {
+    const token = socket.handshake.auth?.token;
+    if (!token) return next(new Error("Unauthorized"));
+    socket.data.userId = verifyToken(token).id;
+    next();
+  } catch {
+    next(new Error("Unauthorized"));
+  }
+});
+
 io.on("connection", (socket) => {
-  socket.on("join:project", (projectId) => {
-    socket.join(`project:${projectId}`);
+  // Rooms carry live task/comment data, so only project members may join them
+  socket.on("join:project", async (projectId) => {
+    try {
+      if (await getProjectRole(projectId, socket.data.userId)) {
+        socket.join(`project:${projectId}`);
+      }
+    } catch {
+      // ignore — an unauthorized join simply doesn't join
+    }
   });
 });
 

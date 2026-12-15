@@ -2,9 +2,10 @@ const express = require("express");
 const router = express.Router();
 const ActivityLog = require("../models/ActivityLog");
 const auth = require("../middleware/auth");
+const { requireTask } = require("../middleware/access");
 
-// GET activity log for a task
-router.get("/task/:taskId", auth, async (req, res) => {
+// GET activity log for a task (project members only)
+router.get("/task/:taskId", auth, requireTask("taskId"), async (req, res) => {
   try {
     const logs = await ActivityLog.find({ taskId: req.params.taskId })
       .populate("userId", "name")

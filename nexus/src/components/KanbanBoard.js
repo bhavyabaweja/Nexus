@@ -18,7 +18,12 @@ function KanbanBoard({ tasks, onRefresh, projectId, members }) {
   // Join socket room and subscribe to real-time events
   useEffect(() => {
     if (!projectId) return;
-    socket.emit("join:project", projectId);
+
+    // Rooms are lost on reconnect, so (re)join every time the socket connects
+    const join = () => socket.emit("join:project", projectId);
+    socket.on("connect", join);
+    if (socket.connected) join();
+    else socket.connect();
 
     const refresh = () => onRefresh();
     socket.on("task:created", refresh);
@@ -26,6 +31,7 @@ function KanbanBoard({ tasks, onRefresh, projectId, members }) {
     socket.on("task:deleted", refresh);
 
     return () => {
+      socket.off("connect", join);
       socket.off("task:created", refresh);
       socket.off("task:updated", refresh);
       socket.off("task:deleted", refresh);

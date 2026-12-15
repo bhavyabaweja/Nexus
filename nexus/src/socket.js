@@ -10,6 +10,12 @@ const SOCKET_URL =
     ? "http://localhost:5000"
     : window.location.origin;
 
-const socket = io(SOCKET_URL, { autoConnect: true });
+// The server only accepts authenticated sockets. The token is read on every
+// (re)connection attempt, and the socket connects on demand (see KanbanBoard)
+// rather than at import time, when the user may not be logged in yet.
+const socket = io(SOCKET_URL, {
+  autoConnect: false,
+  auth: (cb) => cb({ token: localStorage.getItem("nexus_token") }),
+});
 
 export default socket;
