@@ -1,8 +1,26 @@
+# Dependencies & build output
 node_modules/
 build/
 dist/
+
+# Secrets / environment (keep only the *.example templates)
 .env
 .env.*
 !.env.example
+
+# Local databases & logs
 mongodb-data/
 *.log
+
+# Local AI-tooling config (can contain API keys)
+.claude/
+.mcp.json
+stitch-mcp-server.mjs
+/package.json
+/package-lock.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

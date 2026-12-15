@@ -29,7 +29,8 @@ function TaskCard({ task, index, onClick }) {
   const creatorName = task.createdBy?.name || null;
   const subtaskCount = task.subtasks?.length || 0;
   const subtaskDone = task.subtasks?.filter(s => s.done).length || 0;
-  const isBlocked = task.blockedBy && task.blockedBy.length > 0;
+  // Blocked only while at least one blocker is still unfinished
+  const isBlocked = (task.blockedBy || []).some(b => b?.status !== "Completed");
   const totalHours = task.timeEntries
     ? task.timeEntries.reduce((sum, e) => sum + e.hours, 0)
     : 0;

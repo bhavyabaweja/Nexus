@@ -3,6 +3,9 @@ const router = express.Router();
 const auth = require("../middleware/auth");
 const Groq = require("groq-sdk");
 
+// Groq retires models over time — override with GROQ_MODEL without a code change.
+const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+
 // POST /api/ai/generate-tasks
 // Body: { description: string }
 // Returns: { tasks: [{ title, description, priority }] }
@@ -32,8 +35,9 @@ Feature/Goal: ${description.trim()}`;
 
   try {
     const completion = await client.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
-      max_tokens: 1500,
+      model: GROQ_MODEL,
+      // Headroom for reasoning models, which spend tokens thinking before answering
+      max_tokens: 4000,
       messages: [{ role: "user", content: prompt }],
     });
 
