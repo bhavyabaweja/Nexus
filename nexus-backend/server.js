@@ -111,7 +111,7 @@ app.use('/api/search', require('./routes/search'));
 app.use('/api/ai', require('./routes/ai'));
 
 // Serve React build only when it exists (single-host/ngrok mode)
-const buildPath = path.join(__dirname, '../nexus/build');
+const buildPath = path.join(__dirname, '../nexus-frontend/build');
 if (fs.existsSync(path.join(buildPath, 'index.html'))) {
   app.use(express.static(buildPath));
   app.use((_req, res) => {

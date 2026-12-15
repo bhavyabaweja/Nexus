@@ -42,6 +42,10 @@ Nexus is a collaborative workspace where teams break projects into tasks, track 
 
 <table>
   <tr>
+    <td width="50%"><b>Landing page</b><br /><img src="docs/screenshots/landing.png" alt="Landing page" /></td>
+    <td width="50%"><b>Sign in</b><br /><img src="docs/screenshots/login.png" alt="Login page" /></td>
+  </tr>
+  <tr>
     <td width="50%"><b>Dashboard</b><br /><img src="docs/screenshots/dashboard.png" alt="Dashboard" /></td>
     <td width="50%"><b>Projects</b><br /><img src="docs/screenshots/projects.png" alt="Projects" /></td>
   </tr>
@@ -54,12 +58,6 @@ Nexus is a collaborative workspace where teams break projects into tasks, track 
     <td width="50%"><b>Time tracking &amp; dependencies</b><br /><img src="docs/screenshots/task-tracking.png" alt="Time tracking and dependencies" /></td>
   </tr>
 </table>
-
-<details>
-<summary>Landing page</summary>
-<br />
-<img src="docs/screenshots/landing.png" alt="Landing page" width="800" />
-</details>
 
 ## Tech stack
 
@@ -110,22 +108,22 @@ Authentication (who you are) and authorization (what you may touch) are separate
 These guarantees are enforced by an integration test suite that boots the real server against an in-memory MongoDB and attacks it as an outsider:
 
 ```bash
-cd loopi-backend
+cd nexus-backend
 npm test
 ```
 
 ### Project structure
 
 ```
-fullstackproject/
-├── nexus/                 # React frontend
+Nexus/
+├── nexus-frontend/        # React frontend
 │   └── src/
 │       ├── components/    # KanbanBoard, TaskCard, TaskDetailModal, AITaskModal, ...
 │       ├── pages/         # Dashboard, Projects, ProjectDetails, Calendar, Search, auth pages
 │       ├── context/       # AuthContext (token + user state)
 │       ├── services/      # Axios API client
 │       └── socket.js      # Socket.io client
-├── loopi-backend/         # Express API
+├── nexus-backend/         # Express API
 │   ├── models/            # User, Project, Task, ProjectMember, Comment, ActivityLog
 │   ├── routes/            # auth, projects, tasks, comments, activity, search, ai
 │   ├── middleware/        # JWT auth
@@ -143,23 +141,23 @@ fullstackproject/
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/bhavyabaweja/fullstackproject.git
-cd fullstackproject
+git clone https://github.com/bhavyabaweja/Nexus.git
+cd Nexus
 
-cd loopi-backend && npm install
-cd ../nexus && npm install
+cd nexus-backend && npm install
+cd ../nexus-frontend && npm install
 ```
 
 ### 2. Configure environment variables
 
 ```bash
-cp loopi-backend/.env.example loopi-backend/.env
-cp nexus/.env.example nexus/.env
+cp nexus-backend/.env.example nexus-backend/.env
+cp nexus-frontend/.env.example nexus-frontend/.env
 ```
 
 Only `MONGODB_URI`, `JWT_SECRET` and `SESSION_SECRET` are needed to run; Google sign-in, AI generation and email are optional and are skipped when their keys are unset.
 
-| Variable (`loopi-backend/.env`) | Description |
+| Variable (`nexus-backend/.env`) | Description |
 |---|---|
 | `MONGODB_URI` | MongoDB connection string |
 | `JWT_SECRET` / `SESSION_SECRET` | Long random strings (required in production) |
@@ -180,11 +178,11 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 ```bash
 # Terminal 1 — API (http://localhost:5000)
-cd loopi-backend
+cd nexus-backend
 npx nodemon server.js     # or: node server.js
 
 # Terminal 2 — frontend (http://localhost:3000)
-cd nexus
+cd nexus-frontend
 npm start
 ```
 
@@ -194,8 +192,8 @@ Open <http://localhost:3000>, register an account, and create your first project
 
 Two independently deployed services plus a managed database:
 
-- **Frontend** → any static host (Vercel here). Set `REACT_APP_BACKEND_URL` to the API's public URL.
-- **Backend** → a host that supports long-running Node processes, needed for WebSockets (Render here).
+- **Frontend** → any static host (Vercel here). Root directory `nexus-frontend`, build command `npm run build`. Set `REACT_APP_BACKEND_URL` to the API's public URL.
+- **Backend** → a host that supports long-running Node processes, needed for WebSockets (Render here). Root directory `nexus-backend`, start command `node server.js`.
 - **Database** → MongoDB Atlas.
 
 Set the backend env vars in the host's dashboard, point `FRONTEND_URL` / `BACKEND_URL` / `CORS_ORIGIN` at the real deployed URLs, and register `<BACKEND_URL>/api/auth/google/callback` as an authorized redirect URI in your Google OAuth client. In production the server refuses to start without `JWT_SECRET` and `SESSION_SECRET`.
@@ -214,7 +212,3 @@ Being upfront about what this is and isn't:
 ## Documentation
 
 A longer write-up covering design, schema, auth and real-time flow is in [`docs/Nexus_Project_Report.md`](docs/Nexus_Project_Report.md).
-
-## Author
-
-Built by **Bhavya Baweja** — [GitHub](https://github.com/bhavyabaweja).
