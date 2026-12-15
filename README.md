@@ -108,7 +108,7 @@ Authentication (who you are) and authorization (what you may touch) are separate
 These guarantees are enforced by an integration test suite that boots the real server against an in-memory MongoDB and attacks it as an outsider:
 
 ```bash
-cd nexus-backend
+cd loopi-backend
 npm test
 ```
 
@@ -116,14 +116,14 @@ npm test
 
 ```
 Nexus/
-├── nexus-frontend/        # React frontend
+├── nexus/                 # React frontend
 │   └── src/
 │       ├── components/    # KanbanBoard, TaskCard, TaskDetailModal, AITaskModal, ...
 │       ├── pages/         # Dashboard, Projects, ProjectDetails, Calendar, Search, auth pages
 │       ├── context/       # AuthContext (token + user state)
 │       ├── services/      # Axios API client
 │       └── socket.js      # Socket.io client
-├── nexus-backend/         # Express API
+├── loopi-backend/         # Express API
 │   ├── models/            # User, Project, Task, ProjectMember, Comment, ActivityLog
 │   ├── routes/            # auth, projects, tasks, comments, activity, search, ai
 │   ├── middleware/        # JWT auth
@@ -144,20 +144,20 @@ Nexus/
 git clone https://github.com/bhavyabaweja/Nexus.git
 cd Nexus
 
-cd nexus-backend && npm install
-cd ../nexus-frontend && npm install
+cd loopi-backend && npm install
+cd ../nexus && npm install
 ```
 
 ### 2. Configure environment variables
 
 ```bash
-cp nexus-backend/.env.example nexus-backend/.env
-cp nexus-frontend/.env.example nexus-frontend/.env
+cp loopi-backend/.env.example loopi-backend/.env
+cp nexus/.env.example nexus/.env
 ```
 
 Only `MONGODB_URI`, `JWT_SECRET` and `SESSION_SECRET` are needed to run; Google sign-in, AI generation and email are optional and are skipped when their keys are unset.
 
-| Variable (`nexus-backend/.env`) | Description |
+| Variable (`loopi-backend/.env`) | Description |
 |---|---|
 | `MONGODB_URI` | MongoDB connection string |
 | `JWT_SECRET` / `SESSION_SECRET` | Long random strings (required in production) |
@@ -178,11 +178,11 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 ```bash
 # Terminal 1 — API (http://localhost:5000)
-cd nexus-backend
+cd loopi-backend
 npx nodemon server.js     # or: node server.js
 
 # Terminal 2 — frontend (http://localhost:3000)
-cd nexus-frontend
+cd nexus
 npm start
 ```
 
@@ -192,8 +192,8 @@ Open <http://localhost:3000>, register an account, and create your first project
 
 Two independently deployed services plus a managed database:
 
-- **Frontend** → any static host (Vercel here). Root directory `nexus-frontend`, build command `npm run build`. Set `REACT_APP_BACKEND_URL` to the API's public URL.
-- **Backend** → a host that supports long-running Node processes, needed for WebSockets (Render here). Root directory `nexus-backend`, start command `node server.js`.
+- **Frontend** → any static host (Vercel here). Root directory `nexus`, build command `npm run build`. Set `REACT_APP_BACKEND_URL` to the API's public URL.
+- **Backend** → a host that supports long-running Node processes, needed for WebSockets (Render here). Root directory `loopi-backend`, start command `node server.js`.
 - **Database** → MongoDB Atlas.
 
 Set the backend env vars in the host's dashboard, point `FRONTEND_URL` / `BACKEND_URL` / `CORS_ORIGIN` at the real deployed URLs, and register `<BACKEND_URL>/api/auth/google/callback` as an authorized redirect URI in your Google OAuth client. In production the server refuses to start without `JWT_SECRET` and `SESSION_SECRET`.
